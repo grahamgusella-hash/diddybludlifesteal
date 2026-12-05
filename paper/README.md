@@ -164,3 +164,19 @@ Make sure the running FalixNodes server actually has the newly built `0.8.0-pape
 - An OP may set a specific player's heart count with `/hearts set <player> <amount>`. Check `/version DiddybludLifesteal` shows `0.8.3-paper` after installation.
 
 **Note:** These changes require a new Paper JAR build and have not been validated through in-game testing.
+
+
+## Life SMP Christmas Edition (0.8.64)
+
+The **existing Paper plugin** gains a reversible holiday skin. This is **not** a Fabric or CurseForge mod. All Lifesteal data, heart tags, money, balances, spawners, permissions, auction listings and existing plugin data folder name remain unchanged.
+
+- Christmas red/green accents and decorations in existing shop/admin menus (the old Halloween decorations are replaced, not stacked).
+- `Life SMP` Christmas scoreboard title, festive shard-reward label, winter heart display name, Christmas Kits/Vault labels.
+- Snowflake particles shown only to each player, with `/christmas snow` to locally hide/show them.
+- Festive welcome messages and `/christmas` GUI; `/christmas present` awards **one small item gift per UTC day**, recorded in `plugins/DiddybludLifesteal/christmas.yml`.
+- `OP` / authorized `diddyblud.admin`: `/christmas on`, `/christmas off`, `/christmas status`, `/christmas reload`.
+- Keep the original plugin name (`DiddybludLifesteal`) in `plugin.yml` deliberately: Paper uses this for the persisted data folder and namespaced heart IDs. Changing it would risk player-data and item compatibility. In-game branding is `Life SMP`.
+
+To install, **back up** the original JAR and the `plugins/DiddybludLifesteal/` folder. Build through the `Build Paper plugin` GitHub Actions workflow, replace **only** the old server JAR in the `plugins/` folder, and restart. Do not put the old and new versions in `plugins/` together. Clients do not need to install anything.
+
+Note: Winter particles do not change actual biome, weather, grass or snow layers. Removing the Christmas plugin build reverts the look with no world changes. This update intentionally does not edit shop prices, hearts, auction data, or ranking/permission logic.
