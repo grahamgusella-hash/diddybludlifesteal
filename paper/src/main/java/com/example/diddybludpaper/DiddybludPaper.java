@@ -119,7 +119,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
     private final Map<UUID,Scoreboard> sidebars=new HashMap<>();
     private int nextAuction=1,nextOrder=1,heartCap=100;
     private UUID queuePlayer=null;
-    private NamespacedKey heartKey,spawnerKey,halloweenKey,areaPickaxeKey,infiniteRocketKey,infiniteWaterKey;
+    private NamespacedKey heartKey,spawnerKey,christmasKey,areaPickaxeKey,infiniteRocketKey,infiniteWaterKey;
     private File dataFile;
     private PaperSpawners spawners;
     private MoneyBills moneyBills;
@@ -128,6 +128,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
     private VerityDisc verityDisc;
     private LordVerityDisc lordVerityDisc;
     private DiddybludArcade arcade;
+    private ChristmasSeason christmasSeason;
     private PlayerAuctionLog playerAuctionLog;
     private CommunityBridge communityBridge;
     private WebsiteWallet websiteWallet;
@@ -143,7 +144,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         saveDefaultConfig();
         heartKey=new NamespacedKey(this,"heart");
         spawnerKey=new NamespacedKey(this,"spawner_type");
-        halloweenKey=new NamespacedKey(this,"halloween_filler");
+        christmasKey=new NamespacedKey(this,"christmas_filler");
         areaPickaxeKey=new NamespacedKey(this,"infinite_3x3_pickaxe");
         infiniteRocketKey=new NamespacedKey(this,"infinite_rocket");
         infiniteWaterKey=new NamespacedKey(this,"infinite_water_bucket");
@@ -173,6 +174,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         leaderboards=new LeaderboardHolograms(this,this::leaderboardScores);
         spawners=new PaperSpawners(this,spawnerKey);
         getServer().getPluginManager().registerEvents(this,this);
+        christmasSeason = new ChristmasSeason(this);
         getServer().getPluginManager().registerEvents(new MiningAbilities(this),this);
         for(World world:getServer().getWorlds())
             for(Chunk chunk:world.getLoadedChunks())removePhantoms(chunk);
@@ -208,6 +210,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         removePhantoms(event.getChunk());
     }
     @Override public void onDisable(){
+        if(christmasSeason!=null)christmasSeason.save();
         // Snapshot vaults that are still open when the server stops. Bukkit may
         // not have fired InventoryCloseEvent for them yet.
         if(communityBridge!=null)communityBridge.stop();
@@ -855,7 +858,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         return material!=null&&material.isItem();
     }
     public ItemStack heart(int n){
-        ItemStack s=icon(Material.NETHER_STAR,"§c❤ Heart");
+        ItemStack s=icon(Material.NETHER_STAR,"§c❤ Christmas Heart");
         s.setAmount(Math.max(1,Math.min(n,64)));
         ItemMeta m=s.getItemMeta();
         m.setItemModel(new NamespacedKey("diddyblud","lifesteal_heart"));
@@ -1002,8 +1005,8 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
     }
     private Inventory menu(String kind,int page,UUID owner){
         MenuHolder h=new MenuHolder(kind,page,owner);
-        String title=kind.startsWith("vault:") ? "§6§lHaunted Vault §8#"+kind.substring(6)
-            : (kind.length()>28?kind.substring(0,28):kind);
+        String title=kind.startsWith("vault:") ? "§a§lChristmas Vault §8#"+kind.substring(6)
+            : "§c❄ §aLife SMP §f"+(kind.length()>18?kind.substring(0,18):kind);
         Inventory inv=Bukkit.createInventory(h,27,title);
         h.inv=inv;return inv;
     }
@@ -1076,7 +1079,8 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
      * Decorations only occupy unassigned UI slots. Vault slots are reserved
      * for player items, so their 27 storage slots are never decorated.
      */
-    private void decorateHalloween(Inventory inv,String kind){
+    private void decorateChristmas(Inventory inv,String kind){
+        if(christmasSeason!=null&&!christmasSeason.enabled())return;
         if(kind.startsWith("vault:"))return;
         int[] spaces;
         if(kind.equals("shop")||kind.equals("shopadmin")){
@@ -1097,17 +1101,17 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
             Material type;
             String label;
             if(slot==0||slot==8||slot==18||slot==26){
-                type=Material.JACK_O_LANTERN;label="§6Halloween Pumpkin";
+                type=Material.SPRUCE_LEAVES;label="§aChristmas Wreath";
             }else if(slot==4||slot==13||slot==22){
-                type=Material.COBWEB;label="§7Haunted Web";
+                type=Material.BELL;label="§eChristmas Bell";
             }else if(slot%2==0){
-                type=Material.ORANGE_STAINED_GLASS_PANE;label="§6Halloween Border";
+                type=Material.RED_STAINED_GLASS_PANE;label="§cChristmas Lights";
             }else{
-                type=Material.BLACK_STAINED_GLASS_PANE;label="§8Halloween Border";
+                type=Material.GREEN_STAINED_GLASS_PANE;label="§aChristmas Lights";
             }
             ItemStack decoration=icon(type,label);
             ItemMeta decorationMeta=decoration.getItemMeta();
-            decorationMeta.getPersistentDataContainer().set(halloweenKey,PersistentDataType.BYTE,(byte)1);
+            decorationMeta.getPersistentDataContainer().set(christmasKey,PersistentDataType.BYTE,(byte)1);
             decoration.setItemMeta(decorationMeta);
             inv.setItem(slot,decoration);
         }
@@ -1139,7 +1143,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         return amount*multiplier;
     }
     private void openKits(Player player,int page){
-        Inventory inv=Bukkit.createInventory(new MenuHolder("kits",page,player.getUniqueId()),54,"§6§lKits");
+        Inventory inv=Bukkit.createInventory(new MenuHolder("kits",page,player.getUniqueId()),54,"§c§lChristmas Kits");
         ((MenuHolder)inv.getHolder()).inv=inv;
         List<String> names=new ArrayList<>(kits.keySet());
         for(int i=0;i<45&&page*45+i<names.size();i++){
@@ -1312,7 +1316,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
             inv.setItem(26,icon(Material.COMPARATOR,admin?"Exit editor":"Admin settings"));
             if(admin)inv.setItem(19,icon(Material.ANVIL,"Hold renamed item: add category"));
         }
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     private void openCategory(Player p,String category,int page,boolean admin){
@@ -1346,7 +1350,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         inv.setItem(25,icon(Material.PAPER,"Next"));
         if(admin)inv.setItem(22,icon(Material.ANVIL,"Add held item to category"));
         inv.setItem(26,icon(Material.EMERALD,"Balance $"+funds(p.getUniqueId())));
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     private void openShopQuantity(Player player,String id,String category,int page,boolean selling,int quantity){
@@ -1453,7 +1457,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         Inventory inv=menu("sell",0,p.getUniqueId());
         inv.setItem(22,icon(Material.EMERALD,"CONFIRM sale"));
         inv.setItem(26,icon(Material.BARRIER,"CANCEL — return items"));
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     private void openRtp(Player player){
@@ -1462,7 +1466,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         inv.setItem(13,icon(Material.NETHERRACK,"§cRTP Nether"));
         inv.setItem(15,icon(Material.END_STONE,"§dRTP End"));
         inv.setItem(22,icon(Material.BARRIER,"Cancel"));
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         player.openInventory(inv);
     }
     private World rtpWorld(World.Environment environment){
@@ -1518,7 +1522,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         inv.setItem(26,lordVerityDisc.item());
         String[] mobs=PaperSpawners.MOBS;
         for(int i=0;i<mobs.length;i++)inv.setItem(11+i,spawners.spawner(mobs[i],1));
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     // Canonical identities include the plugin owner, avoiding collisions when
@@ -1904,7 +1908,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         Inventory inv=menu("vault:"+number,0,p.getUniqueId());
         ItemStack[] stored=vaults.get(key);
         if(stored!=null)inv.setContents(stored);
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     private void openList(Player p,String type,int page){
@@ -1938,7 +1942,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         inv.setItem(18,icon(Material.ARROW,"Back / previous"));
         inv.setItem(25,icon(Material.ARROW,"Next"));
         inv.setItem(26,icon(Material.BARRIER,"Close"));
-        decorateHalloween(inv,((MenuHolder)inv.getHolder()).kind);
+        decorateChristmas(inv,((MenuHolder)inv.getHolder()).kind);
         p.openInventory(inv);
     }
     private void give(Player p,ItemStack item){HashMap<Integer,ItemStack> extra=p.getInventory().addItem(item);
@@ -2270,8 +2274,8 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         if(slot<0||slot>=27)return;
         ItemStack clicked=e.getView().getTopInventory().getItem(slot);
         if(clicked!=null&&clicked.hasItemMeta()&&
-            clicked.getItemMeta().getPersistentDataContainer().has(halloweenKey,PersistentDataType.BYTE))
-            return; // Halloween filler is decorative, never a shop product or button.
+            clicked.getItemMeta().getPersistentDataContainer().has(christmasKey,PersistentDataType.BYTE))
+            return; // Christmas filler is decorative, never a shop product or button.
         if(type.equals("shopqty")){
             ShopSelection selection=shopSelections.get(p.getUniqueId());
             if(selection==null){p.closeInventory();return;}
@@ -3035,7 +3039,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         org.bukkit.scoreboard.ScoreboardManager manager=Bukkit.getScoreboardManager();
         if(manager==null)return;
         Scoreboard board=manager.getNewScoreboard();
-        Objective objective=board.registerNewObjective("diddyhud","dummy","§c§lDIDDYBLUD §fSMP");
+        Objective objective=board.registerNewObjective("diddyhud","dummy","§c§lLIFE §a§lSMP §f❄");
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         // Stable, unique score-entry keys prevent visible flicker on updates.
         String[] entries={"§0","§1","§2","§3","§4","§5","§6","§7"};
@@ -3045,11 +3049,11 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
             team.addEntry(entries[i]);
             objective.getScore(entries[i]).setScore(teams.length-i);
         }
-        board.getTeam("top").setPrefix("§8§m----------------");
+        board.getTeam("top").setPrefix("§c§m----------------");
         board.getTeam("username").setPrefix("§fPlayer: §b"+player.getName());
-        board.getTeam("reward").setPrefix("§7Reward: §d+10 Shards");
+        board.getTeam("reward").setPrefix("§a🎁 §f+10 Shards");
         board.getTeam("gap").setPrefix("§r ");
-        board.getTeam("bottom").setPrefix("§8§m----------------");
+        board.getTeam("bottom").setPrefix("§a§m----------------");
         sidebars.put(uuid,board);
         updateSidebar(player);
         updateRankTeams(board);
@@ -3061,7 +3065,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
         if(board==null)return;
         long remaining=shardSecondsRemaining.getOrDefault(p.getUniqueId(),SHARD_INTERVAL_SECONDS);
         board.getTeam("money").setPrefix("§aMoney: §f$"+abbreviate(funds(p.getUniqueId())));
-        board.getTeam("shards").setPrefix("§bShards: §f"+abbreviate(shards.getOrDefault(p.getUniqueId(),0L)));
+        board.getTeam("shards").setPrefix("§cShards: §f"+abbreviate(shards.getOrDefault(p.getUniqueId(),0L)));
         board.getTeam("timer").setPrefix(String.format(Locale.ROOT,
             "§eNext: §f%02d:%02d",remaining/60,remaining%60));
     }
@@ -3459,6 +3463,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
     }
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
         String cmd=command.getName().toLowerCase(Locale.ROOT);
+        if(cmd.equals("christmas"))return christmasSeason.command(sender,args);
         if(cmd.equals("levels")||cmd.equals("level"))return levelSystem.command(sender,args);
         if(cmd.equals("buyable"))return buyableCommand(sender,args);
         if(cmd.equals("veinminer")||cmd.equals("treefeller")){
@@ -3580,7 +3585,7 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
                 if(!sidebars.containsKey(player.getUniqueId())){
                     player.sendMessage("§cCannot show sidebar: scoreboard manager unavailable.");
                 }else{
-                    player.sendMessage("§aDiddyblud sidebar restored.");
+                    player.sendMessage("§aLife SMP Christmas sidebar restored.");
                 }
             }catch(Exception ex){
                 getLogger().warning("Sidebar failed for "+player.getName()+": "+ex.getMessage());
@@ -3589,8 +3594,8 @@ public final class DiddybludPaper extends JavaPlugin implements Listener {
             return true;
         }
         if(cmd.equals("diddyblud")){
-            sender.sendMessage("§6Diddyblud Lifesteal §fPaper §a"+getDescription().getVersion());
-            sender.sendMessage("§7Features: Heart right-click, Halloween GUIs, scoreboard, and shard rewards.");
+            sender.sendMessage("§c🎄 Life SMP §aChristmas Edition §fPaper §a"+getDescription().getVersion());
+            sender.sendMessage("§7Features: Lifesteal, Christmas GUIs, scoreboard, shard rewards and /christmas.");
             return true;
         }
         if(!(sender instanceof Player p)){sender.sendMessage("In-game command required.");return true;}
