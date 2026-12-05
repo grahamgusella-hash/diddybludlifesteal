@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.example'
-version = '0.8.63-paper'
+version = '0.8.64-christmas-paper'
 
 repositories {
     mavenCentral()
