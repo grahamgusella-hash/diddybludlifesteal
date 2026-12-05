@@ -1,10 +1,14 @@
 name: DiddybludLifesteal
-version: 0.8.63-paper
+version: 0.8.64-christmas-paper
 main: com.example.diddybludpaper.DiddybludPaper
 api-version: '26.3'
-description: Server-side Lifesteal SMP for Paper 26.3
+description: Life SMP Christmas Edition, server-side Lifesteal SMP for Paper 26.3
 commands:
-  diddyblud: {description: Plugin information}
+  diddyblud: {description: Life SMP plugin information, aliases: [lifesmp]}
+  christmas:
+    description: Christmas menu, daily presents and seasonal controls
+    aliases: [xmas]
+    usage: /christmas [present|snow|status|on|off|reload]
   buyable:
     description: Configure website buyable ranks and in-game money cost per level
     permission: diddyblud.admin
